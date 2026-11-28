@@ -1,24 +1,37 @@
-# Agilex Piper 节点配置示例
+# Agilex Piper 节点配置示例（与仓库根目录 config.example.yaml 保持一致）
 # 复制后按实际设备修改；示例值不代表硬件验收结果。
 
-# CAN 设备，如 can0、can1（可用 list-devices 查看）
+# SocketCAN 接口名（必填字符串），如 can0、can1（可用 list-devices 查看）
 port: can0
 
-# 是否为从臂模式：true 接收 action 并执行，false 作为主臂回读状态
+# 主从模式开关（必填布尔值）：true 为从臂接收 action 并执行，false 为主臂仅回读状态
 is_follower: true
 
-# 是否输出调试日志
+# 是否输出驱动调试日志（可选布尔值，默认 false）
 debug: false
 
-# 正常 action 的硬件运动速度百分比，范围 1..100。首次真机采集建议从 30 开始。
+# 正常 action 的硬件运动速度百分比（可选整数，范围 1..100，默认 100；首次真机建议从 30 开始）
 motion_speed_percent: 30
 
-# 生命周期位姿配置。关节单位为弧度，gripper 为两指总开口（米）；未写关节使用默认值。
-# initial: 从臂连接后固定移动到此位，默认全 0。
-# reset: 从臂关闭/断开前固定移动到此位，默认 joint5=0.3，其余 0。
-# positions:
-#   initial:
-#     joint2: 0.5
-#     gripper: 0.02
-#   reset:
-#     joint5: 0.3
+# 生命周期位姿配置（可选字典）。joint1..joint6 单位为弧度 (rad)，gripper 为两指总开口（米，0.0..0.105）；
+# 各轴限位：joint1 ±2.6179、joint2 0..3.140、joint3 -2.967..0、joint4 ±1.745、joint5 ±1.22173 (±70°)、joint6 ±2.09439。
+# 未显式填写的关节自动继承默认值。
+positions:
+  # initial: 从臂连接使能后移动到的初始位姿（省略时默认全 0.0）
+  initial:
+    joint1: 0.0
+    joint2: 0.0
+    joint3: 0.0
+    joint4: 0.0
+    joint5: 0.0
+    joint6: 0.0
+    gripper: 0.0
+  # reset: 从臂正常停止/断开前移动到的复位位姿（省略时默认 joint5=0.3，其余 0.0）
+  reset:
+    joint1: 0.0
+    joint2: 0.0
+    joint3: 0.0
+    joint4: 0.0
+    joint5: 0.3
+    joint6: 0.0
+    gripper: 0.0

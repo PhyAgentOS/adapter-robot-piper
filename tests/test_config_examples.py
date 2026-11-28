@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from robots_agilex_piper.config import AgilexPiperNodeConfig
 
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class ConfigExamplesTest(unittest.TestCase):
     def test_delivered_node_configs_parse_and_validate(self) -> None:
         examples = {
+            "config.example.yaml": True,
             "config/config.example.yaml": True,
             "config/agilex_piper_slave.yaml.example": True,
             "config/agilex_piper_master.yaml.example": False,

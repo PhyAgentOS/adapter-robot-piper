@@ -1,0 +1,51 @@
+# Agilex Piper robot adapter node example configuration.
+# Run with:
+#   robots-agilex-piper --config config.example.yaml
+#
+# Copy and adjust to match your physical SocketCAN interface and cell setup.
+
+# SocketCAN interface name bound to this arm (string, required; e.g. can0, can1).
+port: can0
+
+# Arm operating role (boolean, required):
+#   true  -> follower mode: subscribes to JointCommand actions and drives the arm;
+#   false -> leader/master mode: read-only state publisher without executing commands.
+is_follower: true
+
+# Enable verbose SDK and driver diagnostic logging (boolean, optional, default: false).
+debug: false
+
+# Hardware motion speed percentage applied to normal JointCommand execution
+# (integer 1..100, optional, default: 100; 30 is recommended for initial bring-up).
+motion_speed_percent: 30
+
+# Optional lifecycle joint targets. Revolute joints (joint1..joint6) are in radians;
+# `gripper` is the two-finger total opening in metres. Unspecified joints keep defaults.
+# Actuator limits enforced by the adapter:
+#   joint1: [-2.6179,  2.6179]  rad (±150°)
+#   joint2: [ 0.0,     3.140]   rad (0°..180°)
+#   joint3: [-2.967,   0.0]     rad (-170°..0°)
+#   joint4: [-1.745,   1.745]   rad (±100°)
+#   joint5: [-1.22173, 1.22173] rad (±70°)
+#   joint6: [-2.09439, 2.09439] rad (±120°)
+#   gripper: [0.0,     0.105]   m   (total jaw gap)
+positions:
+  # Target pose commanded once when a follower connects (defaults to all 0.0 if omitted).
+  initial:
+    joint1: 0.0
+    joint2: 0.0
+    joint3: 0.0
+    joint4: 0.0
+    joint5: 0.0
+    joint6: 0.0
+    gripper: 0.0
+  # Target pose commanded before clean follower shutdown/disconnect
+  # (defaults to joint5: 0.3 rad and all other actuators 0.0 if omitted).
+  reset:
+    joint1: 0.0
+    joint2: 0.0
+    joint3: 0.0
+    joint4: 0.0
+    joint5: 0.3
+    joint6: 0.0
+    gripper: 0.0
