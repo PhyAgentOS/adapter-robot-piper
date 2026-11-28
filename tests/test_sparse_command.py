@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from forge_msgs import JointCommand, JointState
+
 from robots_agilex_piper.driver import (
     _ARM_JOINT_NAMES,
     _ENABLE_FEEDBACK_CAN_IDS,
@@ -82,7 +83,9 @@ class _SetupBus(_FakeBus):
         self.setup_calls: list[str] = []
         self._gripper_attempts = 0
         self.feedback_counter = _FakeFeedbackCounter()
-        setattr(
+        # The SDK double's private frame counter is created under the *SDK class* name, so it
+        # cannot be spelled as a plain attribute assignment on this class.
+        setattr(  # noqa: B010
             self,
             "_C_PiperInterface_V2__fps_counter",
             self.feedback_counter,
@@ -191,6 +194,54 @@ class SparseCommandTest(unittest.TestCase):
         state = self.driver.get_state()
 
         self.assertEqual(state.position[-1], 0.04)
+
+    def test_joint5_accepts_the_full_urdf_seventy_degree_stop(self) -> None:
+        """``+-1.22173 rad`` is the official URDF ``+-70 deg`` stop for ``joint5``.
+
+        The rounded ``+-1.22 rad`` bound previously clipped the top ``0.00173 rad`` of the
+        legal ``joint5`` range, logging false out-of-range warnings for valid URDF poses.
+        """
+
+        for joint5 in (1.22173, -1.22173):
+            with self.subTest(joint5=joint5):
+                positions = [0.0, 0.5, -0.5, 0.0, joint5, 0.0]
+                with patch("robots_agilex_piper.driver.logger.warning") as warning:
+                    self.driver.set_command(
+                        JointCommand(
+                            name=list(_ARM_JOINT_NAMES), position=positions
+                        )
+                    )
+                warning.assert_not_called()
+                self.assertEqual(
+                    self.bus.joint_calls[-1],
+                    tuple(_raw_angle(value) for value in positions),
+                )
+
+    def test_joint5_above_the_urdf_stop_is_clipped_to_the_seventy_degree_stop(
+        self,
+    ) -> None:
+        """``1.23 rad`` is genuinely outside ``+-70 deg`` and still clips to ``1.22173``."""
+
+        positions = [0.0, 0.5, -0.5, 0.0, 1.23, 0.0]
+        with patch("robots_agilex_piper.driver.logger.warning") as warning:
+            self.driver.set_command(
+                JointCommand(name=list(_ARM_JOINT_NAMES), position=positions)
+            )
+
+        warning.assert_called_once_with(
+            "Position command for %s is outside [%s, %s] %s; clipping %s to %s.",
+            "joint5",
+            -1.22173,
+            1.22173,
+            "radians",
+            1.23,
+            1.22173,
+        )
+        expected = [*positions]
+        expected[4] = 1.22173
+        self.assertEqual(
+            self.bus.joint_calls[-1], tuple(_raw_angle(value) for value in expected)
+        )
 
     def test_out_of_range_gripper_command_is_warned_and_clipped(self) -> None:
         with patch("robots_agilex_piper.driver.logger.warning") as warning:
