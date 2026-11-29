@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import unittest
 
 from piper_sdk.piper_param import C_PiperParamManager
+
 from robots_agilex_piper.codec import (
     GRIPPER_MAX_OPENING_METERS,
     GRIPPER_MAX_SDK,
@@ -107,10 +109,27 @@ class GripperCodecTest(unittest.TestCase):
         arm_specs = AGILEX_PIPER_ACTUATOR_SPECS[:6]
 
         for index, spec in enumerate(arm_specs, start=1):
+            sdk_min, sdk_max = (float(value) for value in sdk_limits[f"j{index}"])
             with self.subTest(joint=spec.name):
+                if spec.name == "joint5":
+                    # ``piper_sdk`` documents the ``joint5`` stop as ``+-70 deg`` while
+                    # ``GetPiperParamOrigin`` rounds it to ``+-1.22 rad``. The official URDF
+                    # specifies ``+-1.22173 rad``, so the driver accepts the full ``+-70 deg``
+                    # span while still enclosing the rounded SDK range.
+                    self.assertAlmostEqual(
+                        spec.min_position, -math.radians(70.0), places=5
+                    )
+                    self.assertAlmostEqual(
+                        spec.max_position, math.radians(70.0), places=5
+                    )
+                    self.assertEqual(
+                        (spec.min_position, spec.max_position), (-1.22173, 1.22173)
+                    )
+                    self.assertLessEqual(spec.min_position, sdk_min)
+                    self.assertGreaterEqual(spec.max_position, sdk_max)
+                    continue
                 self.assertEqual(
-                    (spec.min_position, spec.max_position),
-                    tuple(sdk_limits[f"j{index}"]),
+                    (spec.min_position, spec.max_position), (sdk_min, sdk_max)
                 )
 
     def test_forge_actuator_spec_uses_total_opening_meters(self) -> None:

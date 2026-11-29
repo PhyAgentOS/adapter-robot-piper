@@ -48,8 +48,12 @@ AGILEX_PIPER_ACTUATOR_SPECS = (
     ActuatorSpec(
         name="joint5",
         kind="revolute",
-        min_position=-1.22,
-        max_position=1.22,
+        # ``piper_sdk``'s ``joint5`` physical stop and the official Piper URDF declare
+        # ``+-70 deg = +-1.22173 rad`` while ``C_PiperParamManager`` rounds that value to
+        # ``+-1.22 rad``. Align the actuator spec with the exact ``+-70 deg`` URDF bound so
+        # valid wrist commands in ``[1.22, 1.22173]`` rad are not clipped with false warnings.
+        min_position=-1.22173,
+        max_position=1.22173,
     ),
     ActuatorSpec(
         name="joint6",
