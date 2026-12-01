@@ -2,6 +2,37 @@
 
 [English](README.md) | [简体中文](README_zh.md)
 
+## Node interfaces and wiring
+
+Use the Piper arm as a leader to publish joint state, or as a follower driven by joint commands or the leader’s state.
+
+| Entry point | Inputs | Outputs | Typical upstream | Typical downstream |
+| --- | --- | --- | --- | --- |
+| `robots-agilex-piper` (leader) | `tick` | `state` | timer | robot / recorder |
+| `robots-agilex-piper` (follower) | `tick`, `action`, `master_state` | `state` | controller / robot | controller / recorder |
+
+Declared commands · [pyproject.toml](pyproject.toml) (`robots-agilex-piper`, `robots_agilex_piper`)
+
+Port definitions · [codec.py](src/robots_agilex_piper/codec.py) · [driver.py](src/robots_agilex_piper/driver.py) · [main.py](src/robots_agilex_piper/main.py)
+
+Example connections
+
+- [examples/03_workflows/real_record/dataflow.yaml](examples/03_workflows/real_record/dataflow.yaml) — `agilex_piper_master/state` → `agilex_piper_slave/master_state` · `agilex_piper_slave/state` → `task_robot/robot_0/state`
+- [examples/03_workflows/real_playback/dataflow.yaml](examples/03_workflows/real_playback/dataflow.yaml) — `task_robot/robot_0/action` → `agilex_piper_slave/action`
+
+### Endpoints and Tool bindings
+
+This node has no Forge ToolEndpoint registration. Its Dora ports are the integration surface.
+
+### Version lines
+
+| Branch | Runtime family | Source for this line |
+| --- | --- | --- |
+| `master` | Forge 2.x | [pyproject.toml](pyproject.toml) · [interface](src/robots_agilex_piper/main.py) |
+| `stable/1.x` | Forge 1.x | [pyproject.toml](https://github.com/PhyAgentOS/adapter-robot-piper/blob/25e824db5ac7a2ab2510b28b0165600ddf73a6f0/pyproject.toml) · [interface](https://github.com/PhyAgentOS/adapter-robot-piper/blob/25e824db5ac7a2ab2510b28b0165600ddf73a6f0/src/robots_agilex_piper/main.py) |
+
+The joint5 limit is ±1.22173 rad on the default branch and ±1.22 rad on `stable/1.x`.
+
 ## BREAKING CHANGE: Forge 2.x / Dora 1.x migration
 
 This migration from Forge 1.x / Dora 0.4.x requires coordinated deployment. Align the Forge packages, Dora CLI/coordinator/daemon, this node and its peer nodes before connecting a dataflow; replacing only one node in a Forge 1.x deployment is unsupported. Rebuild and redeploy executable artifacts with the matching environment. Keep `stable/1.x` for deployments that still use the previous stack.
