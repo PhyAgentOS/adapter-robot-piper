@@ -10,6 +10,16 @@ The project follows Semantic Versioning. Dates use the `YYYY-MM-DD` format.
 
 - Locked-delivery and example-configuration contract tests.
 - Release checklist, local validation-output policy, and dependency audit CI.
+- Kinematics consistency tests verifying `piper_with_gripper.urdf`, MuJoCo MJCF
+  models, and `piper_sdk` `C_PiperForwardKinematics(dh_is_offset=0x01)`.
+
+### Fixed
+
+- Restored the `>= S-V1.6-3` (`dh_is_offset=0x01`) `+2 deg / -2 deg`
+  `joint2`/`joint3` DH offset in `assets/urdf/piper_with_gripper.urdf`,
+  `assets/mjcf/piper_mujoco/PIPER.xml`, and the `Variant/` MJCF scenes so
+  kinematics match real Piper firmware and `AgilexPiperDriver` defaults
+  (fixing a ~10 mm end-effector FK discrepancy).
 
 ### Changed
 

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="agilex_piper_with_gripper">
-  <!-- Imported from piper_description 1.0.0; piper_description_v100.urdf SHA-256 f45e318ad58339945e5845f4e7a6db22dd334c1f8d4f1f1004285b6fd3be8529; joint frames aligned to the delivered MJCF; fixed TCP at link6 +Z 0.13503 m. -->
+  <!-- Imported from piper_description 1.0.0; piper_description_v100.urdf SHA-256 f45e318ad58339945e5845f4e7a6db22dd334c1f8d4f1f1004285b6fd3be8529; joint frames aligned to the delivered MJCF with the >= S-V1.6-3 (dh_is_offset=1) +2/-2 deg joint2/joint3 offset; fixed TCP at link6 +Z 0.13503 m. -->
   <link name="arm_base">
     <inertial>
       <origin xyz="-0.00979274765955341 1.82905827587138E-06 0.0410100126360189" rpy="0 0 0" />
@@ -75,7 +75,7 @@
     </collision>
   </link>
   <joint name="joint2" type="revolute">
-    <origin xyz="0 0 0" rpy="1.5708003268 0 -1.5708003268" />
+    <origin xyz="0 0 0" rpy="1.5707963268 -0.0349065850 -1.5707963268" />
     <parent link="link1" />
     <child link="link2" />
     <axis xyz="0 0 1" />
@@ -104,7 +104,7 @@
     </collision>
   </link>
   <joint name="joint3" type="revolute">
-    <origin xyz="0.28358 0.028726 0" rpy="0 0 0.1009501011" />
+    <origin xyz="0.28358 0.028726 0" rpy="0 0 0.0660435161" />
     <parent link="link2" />
     <child link="link3" />
     <axis xyz="0 0 1" />

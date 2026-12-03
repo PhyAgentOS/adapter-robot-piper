@@ -16,4 +16,6 @@
 
 机械臂关节为 `joint1`～`joint6`；夹爪由两个 prismatic 关节 `joint7`、`joint8` 描述，其中 `joint8` 通过 URDF mimic 约束跟随 `joint7`（`joint8 = -joint7`），与 MJCF equality 约束一致。Forge 中的 `gripper` 是由这两个关节合成的两指总开口米值（`joint7 - joint8`，范围 `0..0.105 m`），并不是 URDF 关节名。
 
-为保证 Pinocchio 与交付 MJCF 同构，`joint1`～`joint8` frame 已按 MJCF body 局部 `pos/quat` 对齐，并增加 `link6 -> tcp` 的固定末端 frame（局部 +Z `0.13503 m`）。
+为保证 Pinocchio 与交付 MJCF、以及真机驱动（`C_PiperInterface_V2` 默认 `dh_is_offset=0x01`，对应 `≥ S-V1.6-3` 固件）三者同构，`joint1`～`joint8` frame 与交付 MJCF body 局部 `pos/quat` 一一对应，并保留上游 `piper_description_v100.urdf` 中 `joint2`/`joint3` 的 `+2° / -2°` DH 偏置修正，同时增加 `link6 -> tcp` 的固定末端 frame（局部 +Z `0.13503 m`）。
+
+> 注：上游 `piper_description_v100.urdf`（及对应 `link5.dae` / MJCF `link5` 网格）在 `joint6` 处保留了 `z = 0.0014165 m` 的 CAD 法兰偏移，因此与 `piper_sdk` 6 参数解析 DH（`d6 = 0.091 m`）存在约 `1.42 mm` 常量残差。若实机仍运行 `< S-V1.6-3` 旧固件（`dh_is_offset=0x00`），需升级固件或使用对应旧版 DH 模型。
